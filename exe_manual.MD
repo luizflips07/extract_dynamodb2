@@ -103,7 +103,7 @@ SELECT fatura_id, valor FROM trusted.local_faturamento WHERE fatura_id IN ('F-E2
 |---|---|
 | Athena vazio logo após o passo 7 | Aguarde a janela de 5 min; confira `aws lambda list-event-source-mappings --function-name dynamodb-produtor-local-writer` (State `Enabled`). |
 | Export falha por PITR | Habilite PITR na tabela (o mock já habilita) e repita o passo 4. |
-| `AccessDenied` no KMS/S3 | Rode o passo 3 depois de criar a tabela no YAML (a bucket policy/CMK é por tabela) e confira `raw_kms_key_arn`. |
+| `AccessDenied` no KMS/S3 | Rode o passo 3 depois de criar a tabela no YAML (a CMK é por fonte e a bucket policy também; a role writer só enxerga as tabelas do YAML) e confira `raw_kms_key_arn`. |
 | `HIVE_S3_THROTTLING` | Filtre por `dt` e/ou ajuste `datalake.partition_start_date`. |
 | Mensagens na fila `…-on-failure` | Falha em alguma tabela: a mensagem traz `tabela`, `erro` e `parametros` (ou, se for lote descartado, o `streamArn`). Veja os logs da Lambda no CloudWatch. |
 

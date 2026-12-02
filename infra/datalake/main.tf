@@ -41,8 +41,7 @@ locals {
         # yamldecode lê `N` (sem aspas) como booleano false (YAML 1.1): normaliza de volta para "N"
         join(",", [for c in t.columns : "${c.name}:${lookup({ "false" = "N", "true" = "Y" }, tostring(c.dynamo), tostring(c.dynamo))}:${try(c.type, "")}"]),
       ]))
-      prefix   = "dynamodb/${t.source}/${t.table_name}"
-      role_arn = "arn:aws:iam::${local.sources[t.source].account_id}:role/${local.cfg.project}-${t.source}-writer"
+      prefix = "dynamodb/${t.source}/${t.table_name}"
     }
   }
 

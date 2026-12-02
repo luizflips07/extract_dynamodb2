@@ -21,7 +21,7 @@ CDC near real-time (~1–5 min) de tabelas DynamoDB de uma ou mais **contas prod
 | **Fonte** (conta produtora) | State Terraform próprio (`producer/<fonte>.tfstate`), provider travado na conta (`allowed_account_ids`), CMK e SNS próprios, environment de deploy próprio |
 | **Tabela** | ESM (com seus parâmetros de lote/retry), item na tabela de parâmetros, 2 alarmes, prefixo S3 `dynamodb/<fonte>/<tabela>/`, tabela Glue `raw.dynamodb_<tabela>`, view `trusted.<fonte>_<tabela>` |
 | **Lambda da fonte** | **Uma Lambda writer genérica**, uma role, um log group, uma SQS on-failure, uma tabela de parâmetros, 4 alarmes de função e 1 da fila, atendendo todas as tabelas da fonte |
-| **Data Lake** (conta destino) | Um bucket RAW + CMK; uma statement de bucket policy **por tabela** (a role só escreve no próprio prefixo); uma statement de KMS **por fonte** |
+| **Data Lake** (conta destino) | Um bucket RAW + CMK; uma statement de bucket policy **por fonte** (a role writer só escreve em `dynamodb/<fonte>/*`); uma statement de KMS **por fonte** |
 
 Cada tabela tem ESM e alarmes próprios (falha de lote ou atraso numa tabela não bloqueia o stream das outras), mas **a Lambda é única por fonte**: memória, timeout e concorrência são compartilhados. Nome de recursos: `<projeto>-<fonte>-<tabela>[-sufixo]`; a role `<projeto>-<fonte>-writer` (e a Lambda de mesmo nome) é o contrato entre as duas stacks.
 
@@ -85,7 +85,7 @@ Recebe dois formatos de mensagem:
 - **Do ESM** (formato AWS, com `DDBStreamBatchInfo`): lote **descartado** após esgotar retries/idade. A tabela está no `streamArn`. Cobre também timeout e falta de memória, em que a Lambda não consegue avisar.
 
 ### 6.2 Stack `datalake` (um state para todo o lake)
-Lê todas as fontes e tabelas. Cria: CMK (rotação; uma statement por fonte liberando `role/<projeto>-<fonte>-writer` e, opcional, `initial_load_role_arns`); bucket RAW (Block Public Access, versionamento, `BucketOwnerEnforced`, SSE-KMS, access logs, lifecycle IA → Glacier IR); bucket policy (TLS obrigatório, nega chave KMS diferente, **uma statement por tabela** restringindo a role ao prefixo, export inicial por fonte em `<tabela>-initial/`); bancos Glue `raw` e `trusted`; **uma tabela Glue por tabela** com partition projection (`dt`, `hh`).
+Lê todas as fontes e tabelas. Cria: CMK (rotação; uma statement por fonte liberando `role/<projeto>-<fonte>-writer` e, opcional, `initial_load_role_arns`); bucket RAW (Block Public Access, versionamento, `BucketOwnerEnforced`, SSE-KMS, access logs, lifecycle IA → Glacier IR); bucket policy (TLS obrigatório, nega chave KMS diferente, **uma statement por fonte** que libera `PutObject` em `dynamodb/<fonte>/*` só para a role `<projeto>-<fonte>-writer`, e o export inicial por fonte em `dynamodb/<fonte>/*-initial/*`); bancos Glue `raw` e `trusted`; **uma tabela Glue por tabela** com partition projection (`dt`, `hh`).
 
 ## 7. CI/CD
 - **validate.yml (PR):** ruff, pytest (inclui validação de schema de todas as tabelas), geração de DDL, `terraform fmt/validate` e checkov nas duas stacks.
@@ -116,7 +116,7 @@ Lê todas as fontes e tabelas. Cria: CMK (rotação; uma statement por fonte lib
 ## 10. Garantias e limites
 - At-least-once: retry não duplica, mas o *bisect* gera lotes com chaves distintas → a view Trusted deduplica por chave + `SequenceNumber`.
 - Ordem garantida por chave dentro do shard; não há ordem global entre shards/tabelas.
-- **Escala:** bucket policy ≤ 20 KB (~40–50 tabelas por statement individual). Acima disso, trocar as statements por tabela por uma por fonte com `ArnLike` no padrão do nome da role (perde-se a restrição por prefixo na policy; mantida só pela IAM da role). Limites de contas Lambda/ESM e de recursos CloudWatch por conta também se aplicam.
+- **Escala:** a bucket policy tem uma statement por fonte, então tabela nova não a altera nem a faz crescer. A restrição por tabela fica só na IAM da role writer (`infra/producer`). Limites de contas Lambda/ESM e de recursos CloudWatch por conta também se aplicam.
 - Muitos arquivos pequenos em tabelas de baixo volume: compactação (Glue/CTAS) opcional.
 - **Lambda única por fonte** (decisão): menos recursos e um ponto de deploy; em troca, memória/timeout/concorrência reservada são comuns, a role enxerga todas as tabelas da fonte e `Errors`/`Duration`/`Throttles` da AWS são agregados (atraso e falhas por tabela vêm das métricas EMF).
 

@@ -108,7 +108,15 @@ resource "aws_s3_bucket_lifecycle_configuration" "raw" {
   }
 }
 
-# ---------- Bucket policy: segregação por tabela (prefixo exclusivo por role) ----------
+# ---------- Bucket policy: uma statement por FONTE (prefixo dynamodb/<fonte>/*, só a role writer dela) ----------
+locals {
+  # Só as fontes que têm tabela em tables/*.yaml
+  active_sources = {
+    for k, s in local.sources : k => s
+    if length([for t in values(local.table_info) : t.prefix if t.source == k]) > 0
+  }
+}
+
 data "aws_iam_policy_document" "bucket" {
   statement {
     sid       = "DenyInsecureTransport"
@@ -142,42 +150,35 @@ data "aws_iam_policy_document" "bucket" {
     }
   }
 
-  # Cada role escreve SOMENTE no prefixo da sua tabela.
-  # Limite: bucket policy <= 20 KB (~40-50 tabelas). Acima disso, migrar para uma
-  # statement por fonte com ArnLike no padrão do nome da role (ver docs).
+  # A role writer da fonte escreve em dynamodb/<fonte>/*. A restrição por tabela fica na IAM da própria role
+  # (infra/producer). Tabela nova não altera esta policy, então ela não cresce com o número de tabelas.
   dynamic "statement" {
-    for_each = local.table_info
+    for_each = local.active_sources
     content {
       sid       = "Write${replace(statement.key, "/[^A-Za-z0-9]/", "")}"
       actions   = ["s3:PutObject"]
-      resources = ["${aws_s3_bucket.raw.arn}/${statement.value.prefix}/*"]
+      resources = ["${aws_s3_bucket.raw.arn}/dynamodb/${statement.key}/*"]
       # Principal = raiz da conta produtora + condição pela role: o S3 NÃO valida a existência
       # da role (um ARN de role direto no Principal falha se a role ainda não foi criada).
       principals {
         type        = "AWS"
-        identifiers = ["arn:aws:iam::${local.sources[statement.value.source].account_id}:root"]
+        identifiers = ["arn:aws:iam::${statement.value.account_id}:root"]
       }
       condition {
         test     = "ArnEquals"
         variable = "aws:PrincipalArn"
-        values   = [statement.value.role_arn]
+        values   = ["arn:aws:iam::${statement.value.account_id}:role/${local.cfg.project}-${statement.key}-writer"]
       }
     }
   }
 
-  # Export PITR (carga inicial) por fonte, prefixo <tabela>-initial
+  # Export PITR (carga inicial) por fonte, nos prefixos <tabela>-initial
   dynamic "statement" {
-    for_each = {
-      for k, s in local.sources : k => s
-      if length([for t in values(local.table_info) : t.prefix if t.source == k]) > 0
-    }
+    for_each = local.active_sources
     content {
-      sid     = "InitialExport${replace(statement.key, "/[^A-Za-z0-9]/", "")}"
-      actions = ["s3:PutObject", "s3:AbortMultipartUpload"]
-      resources = [
-        for t in values(local.table_info) :
-        "${aws_s3_bucket.raw.arn}/${t.prefix}-initial/*" if t.source == statement.key
-      ]
+      sid       = "InitialExport${replace(statement.key, "/[^A-Za-z0-9]/", "")}"
+      actions   = ["s3:PutObject", "s3:AbortMultipartUpload"]
+      resources = ["${aws_s3_bucket.raw.arn}/dynamodb/${statement.key}/*-initial/*"]
       principals {
         type        = "AWS"
         identifiers = ["arn:aws:iam::${statement.value.account_id}:root"]
