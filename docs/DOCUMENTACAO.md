@@ -63,7 +63,7 @@ Cada tabela tem ESM e alarmes próprios (falha de lote ou atraso numa tabela nã
 ### 6.1 Stack `producer` (um state por fonte; `-var source_name=<fonte>`)
 Lê `sources/<fonte>.yaml` e todas as `tables/*.yaml` com `source == <fonte>`. Cria CMK com rotação, tópico SNS (e-mails de `config.yaml`), dashboard consolidado, **uma Lambda genérica com role e log group** e, a **tabela de parâmetros**, a **fila on-failure única** e, por tabela, um ESM.
 
-Role única de menor privilégio: leitura dos streams **das tabelas da fonte**, `PutObject` só nos prefixos delas, as duas CMKs, a fila on-failure, `GetItem` na tabela de parâmetros, logs e X-Ray. Lambda com X-Ray, log group com KMS e retenção; preconditions: Streams `NEW_AND_OLD_IMAGES` em todas as tabelas e nenhum `lambda:` por tabela. ESM por tabela (`TRIM_HORIZON`, `ReportBatchItemFailures`, bisect, retries, idade máx. 24 h, destino de falha SQS). Alarmes: da função (`iterator-age`, `errors`, `throttles`, `duration-p99`) e por tabela (`stream-lag`, `batch-failed`); um da fila (`on-failure-not-empty`).
+Role única de menor privilégio: leitura dos streams **das tabelas da fonte**, `PutObject` só no prefixo da fonte (`dynamodb/<fonte>/*`), as duas CMKs, a fila on-failure, `GetItem` na tabela de parâmetros, logs e X-Ray. Lambda com X-Ray, log group com KMS e retenção; preconditions: Streams `NEW_AND_OLD_IMAGES` em todas as tabelas e nenhum `lambda:` por tabela. ESM por tabela (`TRIM_HORIZON`, `ReportBatchItemFailures`, bisect, retries, idade máx. 24 h, destino de falha SQS). Alarmes: da função (`iterator-age`, `errors`, `throttles`, `duration-p99`) e por tabela (`stream-lag`, `batch-failed`); um da fila (`on-failure-not-empty`).
 Parâmetros por tabela: `merge(config.yaml, override do YAML da tabela)`.
 
 #### Tabela de parâmetros `<projeto>-<fonte>-parametros`
@@ -116,7 +116,7 @@ Lê todas as fontes e tabelas. Cria: CMK (rotação; uma statement por fonte lib
 ## 10. Garantias e limites
 - At-least-once: retry não duplica, mas o *bisect* gera lotes com chaves distintas → a view Trusted deduplica por chave + `SequenceNumber`.
 - Ordem garantida por chave dentro do shard; não há ordem global entre shards/tabelas.
-- **Escala:** a bucket policy tem uma statement por fonte, então tabela nova não a altera nem a faz crescer. A restrição por tabela fica só na IAM da role writer (`infra/producer`). Limites de contas Lambda/ESM e de recursos CloudWatch por conta também se aplicam.
+- **Escala:** a bucket policy tem uma statement por fonte, então tabela nova não a altera nem a faz crescer. A IAM da role writer (`infra/producer`) usa o mesmo prefixo da fonte; só a leitura dos streams continua por tabela. Limites de contas Lambda/ESM e de recursos CloudWatch por conta também se aplicam.
 - Muitos arquivos pequenos em tabelas de baixo volume: compactação (Glue/CTAS) opcional.
 - **Lambda única por fonte** (decisão): menos recursos e um ponto de deploy; em troca, memória/timeout/concorrência reservada são comuns, a role enxerga todas as tabelas da fonte e `Errors`/`Duration`/`Throttles` da AWS são agregados (atraso e falhas por tabela vêm das métricas EMF).
 

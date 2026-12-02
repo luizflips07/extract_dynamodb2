@@ -255,15 +255,16 @@ resource "aws_iam_role" "writer" {
 }
 
 data "aws_iam_policy_document" "writer" {
+  # Streams: um recurso por tabela, porque os nomes das tabelas de origem não seguem um padrão comum
   statement {
     sid       = "ReadStreams"
     actions   = ["dynamodb:DescribeStream", "dynamodb:GetRecords", "dynamodb:GetShardIterator", "dynamodb:ListStreams"]
     resources = [for d in data.aws_dynamodb_table.this : d.stream_arn]
   }
   statement {
-    sid       = "WriteRaw"
+    sid       = "WriteRaw" # todo o prefixo da fonte (dynamodb/<fonte>/*): tabela nova não altera a política
     actions   = ["s3:PutObject"]
-    resources = [for c in values(local.table_cfg) : "arn:${data.aws_partition.current.partition}:s3:::${local.cfg.datalake.raw_bucket}/${c.raw_prefix}/*"]
+    resources = ["arn:${data.aws_partition.current.partition}:s3:::${local.cfg.datalake.raw_bucket}/dynamodb/${var.source_name}/*"]
   }
   statement {
     sid       = "EncryptRaw"

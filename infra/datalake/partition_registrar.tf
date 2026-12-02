@@ -47,10 +47,11 @@ data "aws_iam_policy_document" "registrar" {
   count = local.registrar_enabled ? 1 : 0
   statement {
     actions = ["glue:GetTable", "glue:BatchCreatePartition", "glue:CreatePartition"]
-    resources = concat(
-      ["arn:aws:glue:${local.cfg.region}:${local.account_id}:catalog", "arn:aws:glue:${local.cfg.region}:${local.account_id}:database/${local.glue_db}"],
-      [for t in values(local.partitioned_tables) : "arn:aws:glue:${local.cfg.region}:${local.account_id}:table/${local.glue_db}/${t.glue_table}"]
-    )
+    resources = [ # todas as tabelas do banco RAW: tabela particionada nova não altera a política
+      "arn:aws:glue:${local.cfg.region}:${local.account_id}:catalog",
+      "arn:aws:glue:${local.cfg.region}:${local.account_id}:database/${local.glue_db}",
+      "arn:aws:glue:${local.cfg.region}:${local.account_id}:table/${local.glue_db}/*",
+    ]
   }
   statement {
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]

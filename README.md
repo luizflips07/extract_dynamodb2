@@ -115,7 +115,7 @@ SELECT count(*) FROM trusted.local_clientes WHERE id = 'E2E-1';                 
 ## Garantias e limites
 - Entrega **at-least-once**; ordem **por chave** dentro do shard (sem ordem global). A Trusted deduplica por chave + `SequenceNumber`; o snapshot (seq 0) perde para qualquer evento real.
 - Retenção do stream de 24 h: atraso prolongado = perda de dados → mantenha o alarme `iterator-age` ativo e o e-mail confirmado.
-- Bucket policy com uma statement por fonte (`dynamodb/<fonte>/*`): não cresce com o número de tabelas. A restrição por tabela fica na IAM da role writer.
+- Bucket policy com uma statement por fonte (`dynamodb/<fonte>/*`): não cresce com o número de tabelas. A IAM da role writer usa o mesmo prefixo da fonte.
 - O RAW pode conter o mesmo item como `INSERT` e `SNAPSHOT` quando o stream ainda retinha a carga inicial.
 
 ## Testes

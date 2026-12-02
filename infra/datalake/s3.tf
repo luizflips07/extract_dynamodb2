@@ -150,8 +150,8 @@ data "aws_iam_policy_document" "bucket" {
     }
   }
 
-  # A role writer da fonte escreve em dynamodb/<fonte>/*. A restrição por tabela fica na IAM da própria role
-  # (infra/producer). Tabela nova não altera esta policy, então ela não cresce com o número de tabelas.
+  # A role writer da fonte escreve em dynamodb/<fonte>/* (a IAM dela usa o mesmo prefixo, em infra/producer).
+  # Tabela nova não altera esta policy, então ela não cresce com o número de tabelas.
   dynamic "statement" {
     for_each = local.active_sources
     content {
