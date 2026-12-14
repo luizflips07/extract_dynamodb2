@@ -19,5 +19,5 @@ columns:
   - { name: quantidade,  dynamo: N, type: int, description: "Quantidade de unidades do produto incluídas na venda" }
   - { name: valor_total, dynamo: N, type: "decimal(12,2)", description: "Valor total cobrado na venda, com duas casas decimais" }
   - { name: data,        dynamo: S, type: timestamp, description: "Data e hora em que a venda foi registrada, em UTC" }
-  - { name: status,      dynamo: S, description: "Situação atual da venda no fluxo de processamento" }
+  - { name: status,      dynamo: S, description: "Situação atual da venda no fluxo de processamento do pedido" }
   - { name: pago,        dynamo: BOOL, description: "Indica se o pagamento desta venda já foi confirmado" }
