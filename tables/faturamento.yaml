@@ -1,9 +1,16 @@
 source: local
 table_name: faturamento
 
+# Publicado no catálogo do DataZone
+metadata:
+  description: "Faturas emitidas para os clientes, com valor e data de emissão"
+  owner: squad-dados
+  domain: financeiro
+  classification: confidential
+
 keys: [fatura_id]
 columns:
-  - { name: fatura_id,    dynamo: S }
-  - { name: cliente_id,   dynamo: S }
-  - { name: valor,        dynamo: N, type: "decimal(18,2)" }
-  - { name: data_emissao, dynamo: S, type: timestamp }
+  - { name: fatura_id,    dynamo: S, description: "Identificador único da fatura emitida para o cliente" }
+  - { name: cliente_id,   dynamo: S, description: "Identificador do cliente para quem a fatura foi emitida" }
+  - { name: valor,        dynamo: N, type: "decimal(18,2)", description: "Valor total da fatura, com duas casas decimais" }
+  - { name: data_emissao, dynamo: S, type: timestamp, description: "Data e hora em que a fatura foi emitida, em UTC" }

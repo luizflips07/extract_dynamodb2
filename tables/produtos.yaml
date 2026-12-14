@@ -1,10 +1,17 @@
 source: local
 table_name: produtos
 
+# Publicado no catálogo do DataZone
+metadata:
+  description: "Catálogo de produtos, com categoria, preço e situação de venda"
+  owner: squad-dados
+  domain: comercial
+  classification: confidential
+
 keys: [id]
 columns:
-  - { name: id,        dynamo: S }
-  - { name: nome,      dynamo: S }
-  - { name: categoria, dynamo: S }
-  - { name: preco,     dynamo: N, type: "decimal(10,2)" }
-  - { name: ativo,     dynamo: BOOL }
+  - { name: id,        dynamo: S, description: "Identificador único do produto no catálogo de produtos" }
+  - { name: nome,      dynamo: S, description: "Nome comercial do produto, como é apresentado na venda" }
+  - { name: categoria, dynamo: S, description: "Categoria comercial em que o produto está classificado" }
+  - { name: preco,     dynamo: N, type: "decimal(10,2)", description: "Preço unitário de venda do produto, com duas casas decimais" }
+  - { name: ativo,     dynamo: BOOL, description: "Indica se o produto está disponível para venda no momento" }

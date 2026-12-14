@@ -133,3 +133,18 @@ Testes de integração na AWS e como executá-los: [docs/TESTES.md](docs/TESTES.
 | Performance | Batching, gzip, arm64, tuning por tabela, partition projection |
 | Custos | Streams gratuito, poucos PUTs, arm64, lifecycle S3, retenção de logs |
 | Sustentabilidade | Serverless, Graviton, compressão, tiering |
+
+## Metadados obrigatórios das tabelas
+
+Todo arquivo de `tables/` precisa dos campos abaixo. Sem eles o `pytest` falha e o GitHub Actions para no
+`validate` e no `deploy`. Os valores são publicados no catálogo do Amazon DataZone.
+
+```yaml
+metadata:
+  description: "O que a tabela contém"
+  owner: squad-dados
+  domain: comercial
+  classification: confidential   # public, internal, confidential ou restricted
+columns:
+  - { name: id, dynamo: S, description: "Descrição da coluna com pelo menos 30 caracteres" }
+```

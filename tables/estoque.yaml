@@ -1,8 +1,15 @@
 source: local
 table_name: estoque
 
+# Publicado no catálogo do DataZone
+metadata:
+  description: "Posição atual de estoque por produto, com a data da última atualização"
+  owner: squad-dados
+  domain: logistica
+  classification: confidential
+
 keys: [produto_id]
 columns:
-  - { name: produto_id,    dynamo: S }
-  - { name: quantidade,    dynamo: N, type: bigint }
-  - { name: atualizado_em, dynamo: S, type: timestamp }
+  - { name: produto_id,    dynamo: S, description: "Identificador do produto ao qual o saldo de estoque pertence" }
+  - { name: quantidade,    dynamo: N, type: bigint, description: "Quantidade de unidades do produto disponíveis em estoque" }
+  - { name: atualizado_em, dynamo: S, type: timestamp, description: "Data e hora da última atualização do saldo de estoque, em UTC" }

@@ -4,6 +4,13 @@ source: local                 # deve existir sources/local.yaml
 table_name: clientes
 glue_table: dynamodb_clientes # opcional (padrão: dynamodb_<table_name>)
 
+# Publicado no catálogo do DataZone
+metadata:
+  description: "Cadastro de clientes, com dados de contato e localização de cada um"
+  owner: squad-dados
+  domain: comercial
+  classification: confidential
+
 # RAW particionado pela coluna uf (layout: .../uf=<valor>/dt=…/hh=…/). Ver docs/VARIAVEIS.md
 partition_by: uf
 
@@ -14,10 +21,10 @@ partition_by: uf
 # Schema lógico (usado para gerar a view tipada da camada Trusted; o RAW é schema-agnóstico)
 keys: [id]                    # atributos da chave primária (partição [+ ordenação])
 columns:
-  - { name: id,        dynamo: S }
-  - { name: nome,      dynamo: S }
-  - { name: email,     dynamo: S }
-  - { name: ativo,     dynamo: BOOL }
-  - { name: criado_em, dynamo: S, type: timestamp }
-  - { name: cidade,    dynamo: S }
-  - { name: uf,        dynamo: S }
+  - { name: id,        dynamo: S, description: "Identificador único do cliente no sistema de origem" }
+  - { name: nome,      dynamo: S, description: "Nome completo do cliente, conforme informado no cadastro" }
+  - { name: email,     dynamo: S, description: "Endereço de e-mail usado para contato com o cliente" }
+  - { name: ativo,     dynamo: BOOL, description: "Indica se o cadastro do cliente está ativo no momento" }
+  - { name: criado_em, dynamo: S, type: timestamp, description: "Data e hora de criação do cadastro do cliente, em UTC" }
+  - { name: cidade,    dynamo: S, description: "Cidade do endereço principal informado pelo cliente" }
+  - { name: uf,        dynamo: S, description: "Sigla da unidade federativa do endereço principal do cliente" }

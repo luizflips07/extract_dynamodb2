@@ -3,6 +3,13 @@
 source: local
 table_name: clientes
 
+# Publicado no catálogo do DataZone
+metadata:
+  description: "Cadastro de clientes particionado pela unidade federativa"
+  owner: squad-dados
+  domain: comercial
+  classification: confidential
+
 # --- Particionamento do RAW ----------------------------------------------------------
 # A coluna é particionada pelo VALOR ENCONTRADO em cada registro (sem lista de valores):
 #   dynamodb/<fonte>/<tabela>/uf=SP/dt=2026-11-19/hh=12/<seq>-<seq>.json.gz
@@ -11,6 +18,6 @@ partition_by: uf                 # deve estar em `columns`; tipo S, N ou BOOL
 
 keys: [id]
 columns:
-  - { name: id,        dynamo: S }
-  - { name: nome,      dynamo: S }
-  - { name: uf,        dynamo: S }
+  - { name: id,        dynamo: S, description: "Identificador único do cliente no sistema de origem" }
+  - { name: nome,      dynamo: S, description: "Nome completo do cliente, conforme informado no cadastro" }
+  - { name: uf,        dynamo: S, description: "Sigla da unidade federativa do endereço principal do cliente" }

@@ -2,12 +2,19 @@
 # Para ativar: copie para tables/pedidos.yaml.
 source: local
 table_name: pedidos
+
+# Publicado no catálogo do DataZone
+metadata:
+  description: "Pedidos dos clientes, com os itens, o valor e a situação do pagamento"
+  owner: squad-dados
+  domain: comercial
+  classification: confidential
 streaming: { batch_size: 5000, max_batching_window_seconds: 60 }
 
 keys: [cliente_id, pedido_id]   # partição + ordenação
 columns:
-  - { name: cliente_id, dynamo: S }
-  - { name: pedido_id,  dynamo: S }
-  - { name: valor,      dynamo: N, type: "decimal(18,2)" }
-  - { name: itens,      dynamo: JSON }      # M/L/SS/NS: mantido como JSON
-  - { name: pago,       dynamo: BOOL }
+  - { name: cliente_id, dynamo: S, description: "Identificador do cliente que fez o pedido registrado" }
+  - { name: pedido_id,  dynamo: S, description: "Identificador do pedido, único para cada cliente comprador" }
+  - { name: valor,      dynamo: N, type: "decimal(18,2)", description: "Valor total do pedido, com duas casas decimais" }
+  - { name: itens,      dynamo: JSON, description: "Lista dos itens incluídos no pedido, mantida em formato JSON" }      # M/L/SS/NS: mantido como JSON
+  - { name: pago,       dynamo: BOOL, description: "Indica se o pagamento deste pedido já foi confirmado" }

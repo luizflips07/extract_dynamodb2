@@ -1,16 +1,23 @@
 source: local
 table_name: vendas
 
+# Publicado no catálogo do DataZone
+metadata:
+  description: "Vendas realizadas, com cliente, produto, quantidade, valor e status"
+  owner: squad-dados
+  domain: comercial
+  classification: confidential
+
 # Vendas é a tabela de maior volume: lotes menores e janela mais curta (ajuste conforme a carga)
 streaming: { batch_size: 10000, max_batching_window_seconds: 120, parallelization_factor: 2 }
 
 keys: [cliente_id, venda_id]
 columns:
-  - { name: cliente_id,  dynamo: S }
-  - { name: venda_id,    dynamo: S }
-  - { name: produto_id,  dynamo: S }
-  - { name: quantidade,  dynamo: N, type: int }
-  - { name: valor_total, dynamo: N, type: "decimal(12,2)" }
-  - { name: data,        dynamo: S, type: timestamp }
-  - { name: status,      dynamo: S }
-  - { name: pago,        dynamo: BOOL }
+  - { name: cliente_id,  dynamo: S, description: "Identificador do cliente que realizou a compra registrada" }
+  - { name: venda_id,    dynamo: S, description: "Identificador da venda, único para cada cliente comprador" }
+  - { name: produto_id,  dynamo: S, description: "Identificador do produto vendido nesta venda registrada" }
+  - { name: quantidade,  dynamo: N, type: int, description: "Quantidade de unidades do produto incluídas na venda" }
+  - { name: valor_total, dynamo: N, type: "decimal(12,2)", description: "Valor total cobrado na venda, com duas casas decimais" }
+  - { name: data,        dynamo: S, type: timestamp, description: "Data e hora em que a venda foi registrada, em UTC" }
+  - { name: status,      dynamo: S, description: "Situação atual da venda no fluxo de processamento" }
+  - { name: pago,        dynamo: BOOL, description: "Indica se o pagamento desta venda já foi confirmado" }
