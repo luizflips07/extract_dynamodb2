@@ -7,17 +7,18 @@ metadata:
   owner: squad-dados
   domain: comercial
   classification: confidential
+  update_frequency: tempo_real
 
 # Vendas é a tabela de maior volume: lotes menores e janela mais curta (ajuste conforme a carga)
 streaming: { batch_size: 10000, max_batching_window_seconds: 120, parallelization_factor: 2 }
 
 keys: [cliente_id, venda_id]
 columns:
-  - { name: cliente_id,  dynamo: S, description: "Identificador do cliente que realizou a compra registrada" }
-  - { name: venda_id,    dynamo: S, description: "Identificador da venda, único para cada cliente comprador" }
-  - { name: produto_id,  dynamo: S, description: "Identificador do produto vendido nesta venda registrada" }
-  - { name: quantidade,  dynamo: N, type: int, description: "Quantidade de unidades do produto incluídas na venda" }
-  - { name: valor_total, dynamo: N, type: "decimal(12,2)", description: "Valor total cobrado na venda, com duas casas decimais" }
-  - { name: data,        dynamo: S, type: timestamp, description: "Data e hora em que a venda foi registrada, em UTC" }
-  - { name: status,      dynamo: S, description: "Situação atual da venda no fluxo de processamento do pedido" }
-  - { name: pago,        dynamo: BOOL, description: "Indica se o pagamento desta venda já foi confirmado" }
+  - { name: cliente_id,  dynamo: S, description: "Identificador do cliente que realizou a compra registrada", personal_data: true }
+  - { name: venda_id,    dynamo: S, description: "Identificador da venda, único para cada cliente comprador", personal_data: false }
+  - { name: produto_id,  dynamo: S, description: "Identificador do produto vendido nesta venda registrada", personal_data: false }
+  - { name: quantidade,  dynamo: N, type: int, description: "Quantidade de unidades do produto incluídas na venda", personal_data: false }
+  - { name: valor_total, dynamo: N, type: "decimal(12,2)", description: "Valor total cobrado na venda, com duas casas decimais", personal_data: false }
+  - { name: data,        dynamo: S, type: timestamp, description: "Data e hora em que a venda foi registrada, em UTC", personal_data: false }
+  - { name: status,      dynamo: S, description: "Situação atual da venda no fluxo de processamento do pedido", personal_data: false }
+  - { name: pago,        dynamo: BOOL, description: "Indica se o pagamento desta venda já foi confirmado", personal_data: false }

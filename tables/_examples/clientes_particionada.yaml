@@ -9,6 +9,7 @@ metadata:
   owner: squad-dados
   domain: comercial
   classification: confidential
+  update_frequency: tempo_real
 
 # --- Particionamento do RAW ----------------------------------------------------------
 # A coluna é particionada pelo VALOR ENCONTRADO em cada registro (sem lista de valores):
@@ -18,6 +19,6 @@ partition_by: uf                 # deve estar em `columns`; tipo S, N ou BOOL
 
 keys: [id]
 columns:
-  - { name: id,        dynamo: S, description: "Identificador único do cliente no sistema de origem" }
-  - { name: nome,      dynamo: S, description: "Nome completo do cliente, conforme informado no cadastro" }
-  - { name: uf,        dynamo: S, description: "Sigla da unidade federativa do endereço principal do cliente" }
+  - { name: id,        dynamo: S, description: "Identificador único do cliente no sistema de origem", personal_data: true }
+  - { name: nome,      dynamo: S, description: "Nome completo do cliente, conforme informado no cadastro", personal_data: true }
+  - { name: uf,        dynamo: S, description: "Sigla da unidade federativa do endereço principal do cliente", personal_data: true }

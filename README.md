@@ -145,6 +145,10 @@ metadata:
   owner: squad-dados
   domain: comercial
   classification: confidential   # public, internal, confidential ou restricted
+  update_frequency: tempo_real   # tempo_real, horaria, diaria, semanal, mensal ou sob_demanda
 columns:
-  - { name: id, dynamo: S, description: "Descrição da coluna com pelo menos 30 caracteres" }
+  - { name: id, dynamo: S, description: "Descrição da coluna com pelo menos 30 caracteres", personal_data: false }
 ```
+
+Em cada coluna, `description` (30 caracteres ou mais) e `personal_data` (`true` ou `false`) são
+obrigatórios. Marque `true` quando a coluna identifica ou localiza uma pessoa.

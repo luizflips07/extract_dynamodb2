@@ -9,12 +9,13 @@ metadata:
   owner: squad-dados
   domain: comercial
   classification: confidential
+  update_frequency: tempo_real
 streaming: { batch_size: 5000, max_batching_window_seconds: 60 }
 
 keys: [cliente_id, pedido_id]   # partição + ordenação
 columns:
-  - { name: cliente_id, dynamo: S, description: "Identificador do cliente que fez o pedido registrado" }
-  - { name: pedido_id,  dynamo: S, description: "Identificador do pedido, único para cada cliente comprador" }
-  - { name: valor,      dynamo: N, type: "decimal(18,2)", description: "Valor total do pedido, com duas casas decimais" }
-  - { name: itens,      dynamo: JSON, description: "Lista dos itens incluídos no pedido, mantida em formato JSON" }      # M/L/SS/NS: mantido como JSON
-  - { name: pago,       dynamo: BOOL, description: "Indica se o pagamento deste pedido já foi confirmado" }
+  - { name: cliente_id, dynamo: S, description: "Identificador do cliente que fez o pedido registrado", personal_data: true }
+  - { name: pedido_id,  dynamo: S, description: "Identificador do pedido, único para cada cliente comprador", personal_data: false }
+  - { name: valor,      dynamo: N, type: "decimal(18,2)", description: "Valor total do pedido, com duas casas decimais", personal_data: false }
+  - { name: itens,      dynamo: JSON, description: "Lista dos itens incluídos no pedido, mantida em formato JSON", personal_data: false }      # M/L/SS/NS: mantido como JSON
+  - { name: pago,       dynamo: BOOL, description: "Indica se o pagamento deste pedido já foi confirmado", personal_data: false }

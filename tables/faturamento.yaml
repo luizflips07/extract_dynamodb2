@@ -7,10 +7,11 @@ metadata:
   owner: squad-dados
   domain: financeiro
   classification: confidential
+  update_frequency: tempo_real
 
 keys: [fatura_id]
 columns:
-  - { name: fatura_id,    dynamo: S, description: "Identificador único da fatura emitida para o cliente" }
-  - { name: cliente_id,   dynamo: S, description: "Identificador do cliente para quem a fatura foi emitida" }
-  - { name: valor,        dynamo: N, type: "decimal(18,2)", description: "Valor total da fatura, com duas casas decimais" }
-  - { name: data_emissao, dynamo: S, type: timestamp, description: "Data e hora em que a fatura foi emitida, em UTC" }
+  - { name: fatura_id,    dynamo: S, description: "Identificador único da fatura emitida para o cliente", personal_data: false }
+  - { name: cliente_id,   dynamo: S, description: "Identificador do cliente para quem a fatura foi emitida", personal_data: true }
+  - { name: valor,        dynamo: N, type: "decimal(18,2)", description: "Valor total da fatura, com duas casas decimais", personal_data: false }
+  - { name: data_emissao, dynamo: S, type: timestamp, description: "Data e hora em que a fatura foi emitida, em UTC", personal_data: false }

@@ -7,9 +7,10 @@ metadata:
   owner: squad-dados
   domain: logistica
   classification: confidential
+  update_frequency: tempo_real
 
 keys: [produto_id]
 columns:
-  - { name: produto_id,    dynamo: S, description: "Identificador do produto ao qual o saldo de estoque pertence" }
-  - { name: quantidade,    dynamo: N, type: bigint, description: "Quantidade de unidades do produto disponíveis em estoque" }
-  - { name: atualizado_em, dynamo: S, type: timestamp, description: "Data e hora da última atualização do saldo de estoque, em UTC" }
+  - { name: produto_id,    dynamo: S, description: "Identificador do produto ao qual o saldo de estoque pertence", personal_data: false }
+  - { name: quantidade,    dynamo: N, type: bigint, description: "Quantidade de unidades do produto disponíveis em estoque", personal_data: false }
+  - { name: atualizado_em, dynamo: S, type: timestamp, description: "Data e hora da última atualização do saldo de estoque, em UTC", personal_data: false }

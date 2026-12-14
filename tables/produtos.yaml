@@ -7,11 +7,12 @@ metadata:
   owner: squad-dados
   domain: comercial
   classification: confidential
+  update_frequency: tempo_real
 
 keys: [id]
 columns:
-  - { name: id,        dynamo: S, description: "Identificador único do produto no catálogo de produtos" }
-  - { name: nome,      dynamo: S, description: "Nome comercial do produto, como é apresentado na venda" }
-  - { name: categoria, dynamo: S, description: "Categoria comercial em que o produto está classificado" }
-  - { name: preco,     dynamo: N, type: "decimal(10,2)", description: "Preço unitário de venda do produto, com duas casas decimais" }
-  - { name: ativo,     dynamo: BOOL, description: "Indica se o produto está disponível para venda no momento" }
+  - { name: id,        dynamo: S, description: "Identificador único do produto no catálogo de produtos", personal_data: false }
+  - { name: nome,      dynamo: S, description: "Nome comercial do produto, como é apresentado na venda", personal_data: false }
+  - { name: categoria, dynamo: S, description: "Categoria comercial em que o produto está classificado", personal_data: false }
+  - { name: preco,     dynamo: N, type: "decimal(10,2)", description: "Preço unitário de venda do produto, com duas casas decimais", personal_data: false }
+  - { name: ativo,     dynamo: BOOL, description: "Indica se o produto está disponível para venda no momento", personal_data: false }
