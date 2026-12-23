@@ -16,3 +16,4 @@ columns:
   - { name: categoria, dynamo: S, description: "Categoria comercial em que o produto está classificado", personal_data: false }
   - { name: preco,     dynamo: N, type: "decimal(10,2)", description: "Preço unitário de venda do produto, com duas casas decimais", personal_data: false }
   - { name: ativo,     dynamo: BOOL, description: "Indica se o produto está disponível para venda no momento", personal_data: false }
+# teste de disparo us-east-1
