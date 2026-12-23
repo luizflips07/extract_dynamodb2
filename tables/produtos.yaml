@@ -1,7 +1,7 @@
 source: local
 table_name: produtos
 
-# Publicado no catálogo do DataZone pelo pipeline origem-dynamodb
+# Publicado no catálogo do DataZone pelo pipeline publicar
 metadata:
   description: "Catálogo de produtos, com categoria, preço e situação de venda"
   owner: squad-dados
